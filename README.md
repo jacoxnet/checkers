@@ -13,6 +13,14 @@ npm run bench       # single-thread playout throughput: npm run bench -- 2000
 npm run tournament  # AI vs AI matches: npm run tournament -- 500 50 10
 ```
 
+## Deployment
+
+Every push to `main` runs [.github/workflows/deploy.yml](.github/workflows/deploy.yml). It installs dependencies, runs the tests, builds, and publishes `dist/` to GitHub Pages at https://jacoxnet.github.io/checkers/. If a test fails, nothing is deployed. You can also start a run by hand from the repo's **Actions** tab ("Run workflow").
+
+One-time setup: in the repo, go to **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions**.
+
+`vite.config.ts` uses `base: './'`, so all asset and worker URLs are relative. The same build works at the `/checkers/` subpath, at a custom domain, or locally.
+
 ## Rules implemented
 
 - 8×8 board. Black moves first from squares 1–12.
