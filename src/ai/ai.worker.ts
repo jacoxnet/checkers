@@ -1,12 +1,10 @@
-import { evaluateMoves, type MoveStat, type SearchSettings } from './monteCarlo.ts';
+import { runMcts, type MoveStat, type SearchSettings } from './monteCarlo.ts';
 import type { GameState } from '../engine/types.ts';
 
 export interface WorkerRequest {
   type: 'search';
   id: number;
   state: GameState;
-  /** Which legal-move indices this worker evaluates. */
-  indices: number[];
   settings: SearchSettings;
 }
 
@@ -21,8 +19,8 @@ const ctx = self as unknown as {
 };
 
 ctx.onmessage = (e: MessageEvent<WorkerRequest>) => {
-  const { id, state, indices, settings } = e.data;
-  const stats = evaluateMoves(state, indices, settings, (done) => {
+  const { id, state, settings } = e.data;
+  const stats = runMcts(state, settings, (done) => {
     ctx.postMessage({ type: 'progress', id, done } satisfies WorkerResponse);
   });
   ctx.postMessage({ type: 'result', id, stats } satisfies WorkerResponse);

@@ -11,7 +11,7 @@ export interface AiInfo {
   moves: Move[];
   stats: MoveStat[];
   bestIndex: number;
-  simsPerMove: number;
+  iterations: number;
   elapsedMs: number;
   totalPlayouts: number;
   /** True when there was only one legal move, so no simulation ran. */
@@ -22,7 +22,7 @@ interface Params {
   game: GameState;
   /** True when the AI should be choosing a move for `game.turn` right now. */
   active: boolean;
-  simsPerMove: number;
+  iterations: number;
   delayMs: number;
   onMove(move: Move, info: AiInfo): void;
 }
@@ -32,7 +32,7 @@ interface Params {
  * A change to the position (a move, undo or new game) or deactivation
  * cancels any search in flight.
  */
-export function useAi({ game, active, simsPerMove, delayMs, onMove }: Params) {
+export function useAi({ game, active, iterations, delayMs, onMove }: Params) {
   const [thinking, setThinking] = useState(false);
   const [progress, setProgress] = useState(0);
   const onMoveRef = useRef(onMove);
@@ -47,7 +47,7 @@ export function useAi({ game, active, simsPerMove, delayMs, onMove }: Params) {
     let cancelled = false;
     let handle: SearchHandle | null = null;
     const moves = generateMoves(game.board, game.turn);
-    const base = { player: game.turn, ply: game.ply, moves, simsPerMove };
+    const base = { player: game.turn, ply: game.ply, moves, iterations };
 
     const timer = setTimeout(() => {
       if (moves.length === 1) {
@@ -56,7 +56,7 @@ export function useAi({ game, active, simsPerMove, delayMs, onMove }: Params) {
       }
       setThinking(true);
       setProgress(0);
-      handle = aiPool.search(game, simsPerMove, (p) => {
+      handle = aiPool.search(game, iterations, (p) => {
         if (!cancelled) setProgress(p);
       });
       handle.promise.then((r) => {
@@ -72,7 +72,7 @@ export function useAi({ game, active, simsPerMove, delayMs, onMove }: Params) {
       handle?.cancel();
       setThinking(false);
     };
-  }, [game, active, simsPerMove]);
+  }, [game, active, iterations]);
 
   return { thinking, progress };
 }

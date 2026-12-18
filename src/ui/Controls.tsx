@@ -1,7 +1,7 @@
 import { BLACK, WHITE, type Player } from '../engine/types.ts';
 
 export type Mode = 'hvc' | 'cvc';
-export const SIM_OPTIONS = [10, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000];
+export const SIM_OPTIONS = [100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000];
 
 interface Props {
   mode: Mode;
@@ -30,7 +30,7 @@ function SimsSelect({ label, value, onChange }: { label: string; value: number; 
       <select value={value} onChange={(e) => onChange(Number(e.target.value))}>
         {SIM_OPTIONS.map((n) => (
           <option key={n} value={n}>
-            {n.toLocaleString()} playouts / move
+            {n.toLocaleString()} iterations
           </option>
         ))}
       </select>

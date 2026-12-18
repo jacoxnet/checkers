@@ -32,21 +32,21 @@ export function MoveStats({ info, onHover }: Props) {
     );
   }
 
-  const rows = [...info.stats].sort((a, b) => scoreOf(b) - scoreOf(a));
+  const rows = [...info.stats].sort((a, b) => b.sims - a.sims || scoreOf(b) - scoreOf(a));
   const rate = info.elapsedMs > 0 ? Math.round(info.totalPlayouts / (info.elapsedMs / 1000)) : 0;
 
   return (
     <section className="panel stats">
       <h2>Monte Carlo analysis</h2>
       <p className="muted">
-        {header}: {info.moves.length} moves × {info.simsPerMove.toLocaleString()} playouts ={' '}
-        {info.totalPlayouts.toLocaleString()} random games in {(info.elapsedMs / 1000).toFixed(2)} s (
-        {rate.toLocaleString()}/s).
+        {header}: {info.totalPlayouts.toLocaleString()} iterations across {info.moves.length} moves in{' '}
+        {(info.elapsedMs / 1000).toFixed(2)} s ({rate.toLocaleString()}/s).
       </p>
       <table onMouseLeave={() => onHover(null)}>
         <thead>
           <tr>
             <th>Move</th>
+            <th>Visits</th>
             <th className="bar-col">Score</th>
             <th>W / D / L</th>
           </tr>
@@ -62,6 +62,7 @@ export function MoveStats({ info, onHover }: Props) {
                   {chosen ? '▶ ' : ''}
                   {moveToString(move)}
                 </td>
+                <td className="mono muted">{s.sims.toLocaleString()}</td>
                 <td className="bar-col">
                   <span className="bar">
                     <span className="bar-fill" style={{ width: `${score * 100}%` }} />

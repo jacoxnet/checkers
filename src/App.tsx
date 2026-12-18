@@ -23,7 +23,7 @@ export default function App() {
   const g = useGame();
   const [mode, setMode] = useState<Mode>('hvc');
   const [humanColor, setHumanColor] = useState<Player>(BLACK);
-  const [sims, setSims] = useState<Record<Player, number>>({ [BLACK]: 1000, [WHITE]: 1000 } as Record<Player, number>);
+  const [sims, setSims] = useState<Record<Player, number>>({ [BLACK]: 5000, [WHITE]: 5000 } as Record<Player, number>);
   const [paused, setPaused] = useState(false);
   const [stepPending, setStepPending] = useState(false);
   const [delayMs, setDelayMs] = useState(400);
@@ -58,7 +58,7 @@ export default function App() {
   const ai = useAi({
     game,
     active: aiActive,
-    simsPerMove: sims[game.turn],
+    iterations: sims[game.turn],
     // Give the human's move animation time to finish before the AI replies.
     delayMs: mode === 'cvc' ? delayMs : 300,
     onMove: onAiMove,
@@ -137,8 +137,8 @@ export default function App() {
       <header>
         <h1>Monte Carlo Checkers</h1>
         <p className="muted">
-          For every legal move, the computer plays that many random games to the end and picks the move that wins most
-          often.
+          The computer explores the game tree with Monte Carlo Tree Search (UCB1), focusing playouts on the most
+          promising moves.
         </p>
       </header>
       <main>
